@@ -1,0 +1,27 @@
+expression proactive_risk_data =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\Pardeep.Japper\Downloads\friendly data hackathon\friendly-hackathon-analytics\proactive_risk_data.csv"),[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"risk_id", type text}, {"detection_time", type datetime}, {"risk_type", type text}, {"severity", type text}, {"asset_id", type text}, {"asset_identifier", type text}, {"asset_type", type text}, {"customer_id", type text}, {"customer_name", type text}, {"sector", type text}, {"case_id", type text}, {"status", type text}, {"case_created", type datetime}, {"resolution_time", type datetime}, {"notification_time", type datetime}, {"time_to_notify_hours", Int64.Type}})
+		in
+		    #"Changed Type"
+	lineageTag: 62372371-4756-4891-8b82-5c9c6f1d3049
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression customer_addresses_fake =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\Pardeep.Japper\Downloads\friendly data hackathon\friendly-hackathon-analytics\customer_addresses_fake.csv"),[Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}, {"Column2", type text}}),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Changed Type", [PromoteAllScalars=true]),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_id", type text}, {"postcode", type text}})
+		in
+		    #"Changed Type1"
+	lineageTag: 09565eab-8e2b-4572-bc5c-01cbbf0b66cd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,52 @@
+table Asset
+	lineageTag: 49549057-869e-44fd-82fe-07b97ca08763
+
+	column asset_id
+		dataType: string
+		lineageTag: b9d13586-51ef-489b-a2fc-0be0677f1787
+		summarizeBy: none
+		sourceColumn: asset_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_identifier
+		dataType: string
+		lineageTag: 6d35d823-82f9-47ee-8a2c-347671bb5a2a
+		summarizeBy: none
+		sourceColumn: asset_identifier
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_type
+		dataType: string
+		lineageTag: df349ad8-038f-44f8-aaae-a17c8315d7b5
+		summarizeBy: none
+		sourceColumn: asset_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column AssetKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 585af660-c4e4-48f9-a397-ddd011c35bec
+		summarizeBy: none
+		sourceColumn: AssetKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Asset = m
+		mode: import
+		source =
+				let
+				    Source = proactive_risk_data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"asset_id", "asset_identifier", "asset_type"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"asset_id"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 0, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "AssetKey"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

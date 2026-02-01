@@ -1,0 +1,70 @@
+table Fact
+	lineageTag: b3705056-7413-424c-96bc-f9cb31aa898b
+
+	measure 'Risk Count' = DISTINCTCOUNT('Fact'[RiskKey])
+		formatString: 0
+		lineageTag: 31941905-c3f5-4561-9cbe-344818fed803
+
+	measure 'Badness Score' = SUM('Case'[Case Lifetime (hours)]) * SUM(Risk[Severity Score])
+		formatString: 0
+		lineageTag: adac1f7e-cb76-4cc3-b256-af4cd30ac794
+
+	column RiskKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 00565e3c-d62c-4ab6-a68b-03508f584ce2
+		summarizeBy: none
+		sourceColumn: RiskKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column AssetKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 3be18e4e-748e-4a8d-a03a-fb5f01f690d2
+		summarizeBy: none
+		sourceColumn: AssetKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: af004bf4-e138-4509-a317-d4f322d3ff07
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CaseKey
+		dataType: int64
+		formatString: 0
+		lineageTag: d7a615c1-076d-4007-92f0-0c615d78ffcc
+		summarizeBy: none
+		sourceColumn: CaseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact = m
+		mode: import
+		source =
+				let
+				    Source = proactive_risk_data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"risk_id", "asset_id", "customer_id", "case_id"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Merged Queries" = Table.NestedJoin(#"Removed Duplicates", {"risk_id"}, Risk, {"risk_id"}, "Risk", JoinKind.LeftOuter),
+				    #"Expanded Risk" = Table.ExpandTableColumn(#"Merged Queries", "Risk", {"RiskKey"}, {"RiskKey"}),
+				    #"Merged Queries1" = Table.NestedJoin(#"Expanded Risk", {"asset_id"}, Asset, {"asset_id"}, "Asset", JoinKind.LeftOuter),
+				    #"Expanded Asset" = Table.ExpandTableColumn(#"Merged Queries1", "Asset", {"AssetKey"}, {"AssetKey"}),
+				    #"Merged Queries2" = Table.NestedJoin(#"Expanded Asset", {"customer_id"}, Customer, {"customer_id"}, "Customer", JoinKind.LeftOuter),
+				    #"Expanded Customer" = Table.ExpandTableColumn(#"Merged Queries2", "Customer", {"CustomerKey"}, {"CustomerKey"}),
+				    #"Merged Queries3" = Table.NestedJoin(#"Expanded Customer", {"case_id"}, Case, {"case_id"}, "Case", JoinKind.LeftOuter),
+				    #"Expanded Case" = Table.ExpandTableColumn(#"Merged Queries3", "Case", {"CaseKey"}, {"CaseKey"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Expanded Case",{"risk_id", "asset_id", "customer_id", "case_id"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

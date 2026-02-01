@@ -1,0 +1,6 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+.venv
+.python-version
+uv.lock
+pyproject.toml

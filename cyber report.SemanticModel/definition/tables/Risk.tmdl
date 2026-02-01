@@ -1,0 +1,87 @@
+table Risk
+	lineageTag: f0c04e5b-13b3-477a-8c84-524fd12c1879
+
+	column risk_id
+		dataType: string
+		lineageTag: 1e2473c6-3da3-4b9e-82de-e8bcd56b11cf
+		summarizeBy: none
+		sourceColumn: risk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column detection_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5afa8ead-eadb-4260-b889-b4daeacfb8e9
+		summarizeBy: none
+		sourceColumn: detection_time
+
+		variation Variation
+			isDefault
+			relationship: addb5e4f-9655-4cf7-a89d-3f5244f91493
+			defaultHierarchy: LocalDateTable_db6a5d15-e669-4d41-846f-bfb36151b781.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_type
+		dataType: string
+		lineageTag: 456011e5-0e41-43a3-bb9a-49e78d1b7ed5
+		summarizeBy: none
+		sourceColumn: risk_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 283f41e0-d743-4d78-9cdc-cd5cf7ffe3fe
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column RiskKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 15ac13bc-6750-42f3-a0b0-4e7bc372c18c
+		summarizeBy: none
+		sourceColumn: RiskKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Severity Score' =
+			SWITCH(
+			     Risk[severity],
+			     "Critical", 4,
+			     "High", 3,
+			     "Medium", 2,
+			     "Low", 1
+			)
+		formatString: 0
+		lineageTag: 5047fab7-5ab4-488b-bbdd-fc1254e1e569
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Detection Hour' = HOUR(Risk[detection_time])
+		formatString: 0
+		lineageTag: 04c42d59-2627-4888-91e4-0ca92fd0ec9e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Risk = m
+		mode: import
+		source =
+				let
+				    Source = proactive_risk_data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"risk_id", "detection_time", "risk_type", "severity"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"risk_id"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 0, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "RiskKey"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

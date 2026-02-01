@@ -1,0 +1,38 @@
+relationship addb5e4f-9655-4cf7-a89d-3f5244f91493
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Risk.detection_time
+	toColumn: LocalDateTable_db6a5d15-e669-4d41-846f-bfb36151b781.Date
+
+relationship 99a75173-8d91-4653-b828-8d909b8ff1fd
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Case.case_created
+	toColumn: LocalDateTable_99b6f406-2d2c-4819-8fe3-fdb78440754d.Date
+
+relationship aa81b6ee-ce4f-49ae-9271-86024a6f27ed
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Case.resolution_time
+	toColumn: LocalDateTable_84926014-9606-4d5b-866c-d74c11483d3b.Date
+
+relationship 1160327c-67f8-44be-ba44-1b182a288e1c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Case.notification_time
+	toColumn: LocalDateTable_347ffa85-53ef-46d1-bf7b-8728f3f389fd.Date
+
+relationship AutoDetected_14914a38-737a-432b-b3a0-29e202227cec
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Fact.RiskKey
+	toColumn: Risk.RiskKey
+
+relationship AutoDetected_74e0c143-3620-4a7a-9ac7-10a4c091468f
+	fromColumn: Fact.AssetKey
+	toColumn: Asset.AssetKey
+
+relationship AutoDetected_0bb2ebc4-a005-480b-ba53-580553be8570
+	fromColumn: Fact.CustomerKey
+	toColumn: Customer.CustomerKey
+
+relationship AutoDetected_7774e4b4-838f-401c-a13c-aedf6477c6de
+	fromColumn: Fact.CaseKey
+	toColumn: Case.CaseKey
+

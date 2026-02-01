@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "cyber report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "32020535-5a1a-496a-a754-ac9fe1b5aa8d"
+  }
+}

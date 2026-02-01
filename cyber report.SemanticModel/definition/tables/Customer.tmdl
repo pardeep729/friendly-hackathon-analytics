@@ -1,0 +1,64 @@
+table Customer
+	lineageTag: 1b9ce7c8-c728-4f28-9f47-b64c76a5ddfa
+
+	column customer_id
+		dataType: string
+		lineageTag: 7c4cb7ff-80fb-45a9-b871-ada7c263a700
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 08bae132-4a3c-48c3-befb-14bf3fadc010
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column sector
+		dataType: string
+		lineageTag: 498d6a02-a909-4503-833d-5a2177c26c38
+		summarizeBy: none
+		sourceColumn: sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a6d89a5f-7ad7-4c0f-9637-610f00d5f845
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column postcode
+		dataType: string
+		lineageTag: 2b75a3db-ea01-4946-971c-5c80b87435d5
+		summarizeBy: none
+		sourceColumn: postcode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = proactive_risk_data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"customer_id", "customer_name", "sector"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"customer_id"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 0, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "CustomerKey"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"customer_id"}, customer_addresses_fake, {"customer_id"}, "customer_addresses_fake", JoinKind.LeftOuter),
+				    #"Expanded customer_addresses_fake" = Table.ExpandTableColumn(#"Merged Queries", "customer_addresses_fake", {"postcode"}, {"postcode"})
+				in
+				    #"Expanded customer_addresses_fake"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

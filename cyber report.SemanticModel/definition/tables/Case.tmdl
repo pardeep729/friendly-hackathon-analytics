@@ -1,0 +1,115 @@
+table Case
+	lineageTag: eab138e4-2175-44a2-a04b-b9fa546ab6ae
+
+	column case_id
+		dataType: string
+		lineageTag: 8d9ba6ed-1a8b-4407-9995-ad819d38682b
+		summarizeBy: none
+		sourceColumn: case_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 097f1efb-7221-4c17-b7e0-5f172dfd942b
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column case_created
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6ca880c6-da3e-48c4-b445-6bde176c517e
+		summarizeBy: none
+		sourceColumn: case_created
+
+		variation Variation
+			isDefault
+			relationship: 99a75173-8d91-4653-b828-8d909b8ff1fd
+			defaultHierarchy: LocalDateTable_99b6f406-2d2c-4819-8fe3-fdb78440754d.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: db16e4e0-e898-4b6d-9e0a-3c8fb8cccfc4
+		summarizeBy: none
+		sourceColumn: resolution_time
+
+		variation Variation
+			isDefault
+			relationship: aa81b6ee-ce4f-49ae-9271-86024a6f27ed
+			defaultHierarchy: LocalDateTable_84926014-9606-4d5b-866c-d74c11483d3b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column notification_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 058330ef-b071-457e-aecd-4257a4dd5209
+		summarizeBy: none
+		sourceColumn: notification_time
+
+		variation Variation
+			isDefault
+			relationship: 1160327c-67f8-44be-ba44-1b182a288e1c
+			defaultHierarchy: LocalDateTable_347ffa85-53ef-46d1-bf7b-8728f3f389fd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_to_notify_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 6bbf9da4-247e-4e20-99e4-f6e48b10a371
+		summarizeBy: sum
+		sourceColumn: time_to_notify_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column CaseKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 4375016a-3cd0-42ca-bf0d-63d2c47503f1
+		summarizeBy: none
+		sourceColumn: CaseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Case Lifetime (hours)' = DATEDIFF('Case'[case_created], now(), HOUR)
+		formatString: 0
+		lineageTag: 1f83e8a9-eff1-4b07-b61e-9e45ae0d589f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Case Urgency' =
+			SWITCH(
+			    TRUE(),
+			    'Case'[Case Lifetime (hours)] < 0, 1,
+			    'Case'[Case Lifetime (hours)] < 24, 2,
+			    'Case'[Case Lifetime (hours)] > 24, 3
+			)
+		formatString: 0
+		lineageTag: e85757ea-965f-42e3-a80c-81a7d8008398
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Case = m
+		mode: import
+		source =
+				let
+				    Source = proactive_risk_data,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"case_id", "status", "case_created", "resolution_time", "notification_time", "time_to_notify_hours"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"case_id"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Duplicates", "Index", 0, 1, Int64.Type),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Index",{{"Index", "CaseKey"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
